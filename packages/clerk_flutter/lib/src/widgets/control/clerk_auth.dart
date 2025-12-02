@@ -109,7 +109,16 @@ class _ClerkAuthState extends State<ClerkAuth> with ClerkTelemetryStateMixin {
   ClerkAuthState? get effectiveAuthState => widget.authState ?? _clerkAuthState;
 
   @override
-  clerk.Telemetry? get telemetry => effectiveAuthState?.telemetry;
+  clerk.Telemetry? get telemetry {
+    final state = effectiveAuthState;
+    if (state == null) return null;
+    try {
+      return state.telemetry;
+    } catch (_) {
+      // Underlying clerk.Auth.telemetry may be late-initialized; return null until ready
+      return null;
+    }
+  }
 
   @override
   Map<String, dynamic> get telemetryPayload {
@@ -123,15 +132,17 @@ class _ClerkAuthState extends State<ClerkAuth> with ClerkTelemetryStateMixin {
   void initState() {
     super.initState();
     if (widget.authState == null) {
-      if (widget.config.loading == null) {
-        WidgetsBinding.instance.deferFirstFrame();
-      }
-      ClerkAuthState.create(config: widget.config).then((authState) {
+      // Create an uninitialized state immediately so descendants can render
+      // and listen for hydration progress, then initialize asynchronously.
+      final pre = HydratedClerkAuthState.createUninitialized(
+        config: widget.config,
+      );
+      _clerkAuthState = pre;
+      // Kick off initialization without blocking UI mount
+      scheduleMicrotask(() async {
+        await pre.initialize();
         if (mounted) {
-          setState(() => _clerkAuthState = authState);
-        }
-        if (widget.config.loading == null) {
-          WidgetsBinding.instance.allowFirstFrame();
+          setState(() {});
         }
       });
     }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:clerk_auth/clerk_auth.dart' as clerk;
 import 'package:clerk_flutter/clerk_flutter.dart';
@@ -7,6 +8,7 @@ import 'package:clerk_flutter/src/widgets/ui/clerk_loading_overlay.dart';
 import 'package:clerk_flutter/src/widgets/ui/clerk_overlay_host.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -386,6 +388,48 @@ class ClerkAuthState extends clerk.Auth with ChangeNotifier {
     }
 
     return null;
+  }
+}
+
+/// A [ClerkAuthState] subclass that exposes a reliable hydration flag.
+///
+/// Hydration refers to Clerk restoring sessions, user, and environment
+/// inside the async [initialize] lifecycle.
+class HydratedClerkAuthState extends ClerkAuthState {
+  bool isHydrated = false;
+
+  HydratedClerkAuthState._(ClerkAuthConfig config) : super._(config);
+
+  /// Create an uninitialized instance so the UI can mount and listen
+  /// while hydration happens asynchronously.
+  static HydratedClerkAuthState createUninitialized({
+    required ClerkAuthConfig config,
+  }) {
+    return HydratedClerkAuthState._(config);
+  }
+
+  static Future<HydratedClerkAuthState> create({
+    required ClerkAuthConfig config,
+  }) async {
+    final state = HydratedClerkAuthState._(config);
+    await state.initialize();
+    return state;
+  }
+
+  @override
+  Future<void> initialize() async {
+    // // Debug-only simulated hydration delay to help testing the loading builder UX
+    // if (kDebugMode) {
+    //   await Future.delayed(const Duration(seconds: 3));
+    // }
+    log('isHydrated: $isHydrated');
+    await super.initialize();
+    if(client.user == null) {
+      await refreshClient();
+    }
+    isHydrated = true;
+    log('isHydrated: $isHydrated');
+    notifyListeners();
   }
 }
 
