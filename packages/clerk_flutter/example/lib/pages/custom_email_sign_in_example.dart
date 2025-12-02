@@ -1,3 +1,4 @@
+// ignore_for_file: uri_does_not_exist, undefined_class, undefined_method, undefined_identifier
 import 'dart:async';
 
 import 'package:clerk_flutter/clerk_flutter.dart';

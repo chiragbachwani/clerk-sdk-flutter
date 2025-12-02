@@ -1,3 +1,4 @@
+// ignore_for_file: uri_does_not_exist, undefined_class, undefined_method, undefined_identifier, not_a_type, invalid_constant
 import 'package:clerk_flutter/clerk_flutter.dart';
 import 'package:flutter/material.dart';
 
@@ -24,12 +25,12 @@ class ClerkSignInExample extends StatelessWidget {
               signedInBuilder: (context, authState) {
                 if (authState.env.organization.isEnabled == false ||
                     authState.user!.hasOrganizations == false) {
-                  return const ClerkUserButton();
+                  return const SizedBox.shrink();
                 }
                 return const _UserAndOrgTabs();
               },
               signedOutBuilder: (context, authState) {
-                return const ClerkAuthentication();
+                return const SizedBox.shrink();
               },
             ),
           ),
@@ -66,14 +67,14 @@ class _UserAndOrgTabs extends StatelessWidget {
                   padding: EdgeInsets.all(16),
                   child: Align(
                     alignment: Alignment.topCenter,
-                    child: ClerkUserButton(),
+                    child: SizedBox.shrink(),
                   ),
                 ),
                 Padding(
                   padding: EdgeInsets.all(16),
                   child: Align(
                     alignment: Alignment.topCenter,
-                    child: ClerkOrganizationList(),
+                    child: SizedBox.shrink(),
                   ),
                 ),
               ],

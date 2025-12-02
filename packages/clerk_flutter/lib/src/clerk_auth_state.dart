@@ -75,6 +75,13 @@ class ClerkAuthState extends clerk.Auth with ChangeNotifier {
   @override
   void update() {
     super.update();
+    if (this is HydratedClerkAuthState) {
+      final HydratedClerkAuthState hydratedState = this as HydratedClerkAuthState;
+      if (!hydratedState.isHydrated && client.isNotEmpty && env.isNotEmpty) {
+        hydratedState.isHydrated = true;
+        log('isHydrated from update: ${hydratedState.isHydrated}');
+      }
+    }
     notifyListeners();
   }
 
@@ -422,14 +429,21 @@ class HydratedClerkAuthState extends ClerkAuthState {
     // if (kDebugMode) {
     //   await Future.delayed(const Duration(seconds: 3));
     // }
-    log('isHydrated: $isHydrated');
+    log('isHydrated before initialize: $isHydrated');
     await super.initialize();
-    if(client.user == null) {
-      await refreshClient();
+  // If both client & env are ready right after initialize, fire now
+    if (!isHydrated && client.isNotEmpty && env.isNotEmpty) {
+      isHydrated = true;
+      log('isHydrated after initialize: $isHydrated');
     }
-    isHydrated = true;
-    log('isHydrated: $isHydrated');
-    notifyListeners();
+    else{
+      await refreshClient();
+     log('client.isNotEmpty && env.isNotEmpty: ${client.isNotEmpty || env.isNotEmpty}');
+      isHydrated = true;
+      log('isHydrated after refreshClient: $isHydrated');
+    }
+     notifyListeners();
+
   }
 }
 
